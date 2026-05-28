@@ -51,3 +51,17 @@ from app.schemas.filtros import (
     FiltroMantenimientos,
     Paginacion,
 )
+from app.schemas.repuesto_general import (
+    RepuestoGeneralCreate,
+    RepuestoGeneralUpdate,
+    RepuestoGeneralRead,
+    RepuestoGeneralList,
+)
+from app.schemas.repuesto_por_equipo import (
+    RepuestoPorEquipoCreate,
+    RepuestoPorEquipoRead,
+)
+from app.schemas.equipo_compatibilidad import (
+    EquipoCompatibleCreate,
+    EquipoCompatibleRead,
+)

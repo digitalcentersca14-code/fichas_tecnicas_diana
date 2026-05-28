@@ -29,6 +29,13 @@ from app.schemas.equipo_repuesto import (
 from app.repositories.equipo_repuesto import EquipoRepuestoRepository
 from app.repositories.equipo import EquipoRepository
 from app.models.equipo_repuesto import EquipoRepuesto
+from app.schemas.equipo_compatibilidad import (
+    EquipoCompatibleCreate,
+    EquipoCompatibleRead,
+)
+from app.services.equipo_compatibilidad import EquipoCompatibilidadService
+from app.models.equipo_compatibilidad import EquipoCompatibilidad
+from app.repositories.equipo_compatibilidad import EquipoCompatibilidadRepository
 router = APIRouter()
 
 
@@ -103,6 +110,9 @@ async def crear_equipo(
 
     # ── Repuestos necesarios (JSON string) ─────────
     repuestos_necesarios: Optional[str] = Form(default=None),
+
+    # ── Equipos compatibles (JSON string) ──────────
+    equipos_compatibles: Optional[str] = Form(default=None),
 
     # ── Fotos con tipo ─────────────────────────────
     foto1: Optional[UploadFile] = File(default=None),
@@ -214,6 +224,30 @@ async def crear_equipo(
                 )
                 rep_repo.add(nuevo_rep)
 
+    # ── Guardar equipos compatibles ────────────────
+    equipos_compatibles_data = []
+    if equipos_compatibles and equipos_compatibles.strip():
+        try:
+            equipos_compatibles_data = json.loads(equipos_compatibles)
+        except (json.JSONDecodeError, TypeError):
+            pass
+
+    if equipos_compatibles_data and equipo_creado.nivel > 1:
+        compat_repo = EquipoCompatibilidadRepository(session)
+        for item in equipos_compatibles_data:
+            destino_id = item.get("equipo_destino_id")
+            if destino_id:
+                try:
+                    destino_uuid = uuid.UUID(destino_id)
+                    nuevo = EquipoCompatibilidad(
+                        componente_id=equipo_creado.id,
+                        equipo_destino_id=destino_uuid,
+                        descripcion=item.get("descripcion"),
+                    )
+                    compat_repo.add(nuevo)
+                except (ValueError, Exception):
+                    pass
+
     # ── Procesar fotos ─────────────────────────────
     fotos_data = [
         (foto1, tipo_foto1), (foto2, tipo_foto2),
@@ -302,7 +336,7 @@ def listar_equipos(
     session: SessionDep,
     user: CurrentUser,
     skip: int = Query(default=0, ge=0),
-    limit: int = Query(default=100, ge=1, le=100),
+    limit: int = Query(default=100, ge=1, le=500),
     nombre: Optional[str] = Query(default=None),
     codigo: Optional[str] = Query(default=None),
     area_id: Optional[uuid.UUID] = Query(default=None),
@@ -497,5 +531,58 @@ def eliminar_repuesto_necesario(
         raise HTTPException(404, "Repuesto no encontrado")
 
     rep_repo.delete(repuesto)
+    session.commit()
+    return None
+
+
+# ── EQUIPOS COMPATIBLES (dónde puede funcionar este componente) ──
+
+@router.get(
+    "/{equipo_id}/compatible-con",
+    response_model=List[EquipoCompatibleRead],
+)
+def listar_equipos_compatibles(
+    equipo_id: uuid.UUID,
+    session: SessionDep,
+    user: CurrentUser,
+):
+    """Lista los equipos donde este componente puede funcionar."""
+    service = EquipoCompatibilidadService(session)
+    return service.get_by_componente(equipo_id)
+
+
+@router.post(
+    "/{equipo_id}/compatible-con",
+    response_model=EquipoCompatibleRead,
+    status_code=201,
+)
+def agregar_equipo_compatible(
+    equipo_id: uuid.UUID,
+    body: EquipoCompatibleCreate,
+    session: SessionDep,
+    user: CurrentUser,
+    _: Usuario = Depends(require_editor),
+):
+    """Registra un equipo donde este componente puede funcionar."""
+    service = EquipoCompatibilidadService(session)
+    result = service.create(equipo_id, body)
+    session.commit()
+    return result
+
+
+@router.delete(
+    "/{equipo_id}/compatible-con/{relacion_id}",
+    status_code=204,
+)
+def eliminar_equipo_compatible(
+    equipo_id: uuid.UUID,
+    relacion_id: uuid.UUID,
+    session: SessionDep,
+    user: CurrentUser,
+    _: Usuario = Depends(require_editor),
+):
+    """Elimina una relación de compatibilidad."""
+    service = EquipoCompatibilidadService(session)
+    service.delete(equipo_id, relacion_id)
     session.commit()
     return None

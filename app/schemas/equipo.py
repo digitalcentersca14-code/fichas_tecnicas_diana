@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.models.enums import EstadoEquipoEnum
 from app.schemas.foto import FotoList
 from app.schemas.equipo_repuesto import EquipoRepuestoRead
+from app.schemas.equipo_compatibilidad import EquipoCompatibleRead
 
 
 # ── CREATE (schema interno, no se expone como JSON) ─
@@ -128,6 +129,7 @@ class EquipoRead(BaseModel):
 
     sub_equipos: List[SubEquipoRead] = []
     fotos: List[FotoList] = []
+    equipos_compatibles: List[EquipoCompatibleRead] = []
 
 
 # ── ÁRBOL JERÁRQUICO ───────────────────────────────

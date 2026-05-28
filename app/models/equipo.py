@@ -119,11 +119,27 @@ class Equipo(SQLModel, table=True):
         back_populates="equipo",
     )
 
-    # Registros donde este equipo fue usado como repuesto
-    registros_como_repuesto: List["MantenimientoRepuesto"] = Relationship(
-        back_populates="repuesto",
-    )
-      # Repuestos necesarios para este equipo
+    # Repuestos necesarios para este equipo
     repuestos_necesarios: List["EquipoRepuesto"] = Relationship(
+        back_populates="equipo",
+    )
+
+    # Equipos donde este componente puede funcionar (compatibilidad)
+    funciona_en: List["EquipoCompatibilidad"] = Relationship(
+        back_populates="componente",
+        sa_relationship_kwargs={
+            "foreign_keys": "[EquipoCompatibilidad.componente_id]",
+        },
+    )
+    # Componentes que pueden funcionar en este equipo
+    componentes_compatibles: List["EquipoCompatibilidad"] = Relationship(
+        back_populates="equipo_destino",
+        sa_relationship_kwargs={
+            "foreign_keys": "[EquipoCompatibilidad.equipo_destino_id]",
+        },
+    )
+
+    # Repuestos generales asignados a este equipo
+    repuestos_asignados: List["RepuestoPorEquipo"] = Relationship(
         back_populates="equipo",
     )

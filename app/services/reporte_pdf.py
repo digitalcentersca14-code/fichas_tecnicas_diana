@@ -27,6 +27,7 @@ from app.repositories.clasificacion import ClasificacionRepository
 from app.repositories.mantenimiento import MantenimientoRepository
 from app.repositories.foto import FotoRepository
 from app.repositories.historial import HistorialRepository
+from app.repositories.repuesto_general import RepuestoGeneralRepository
 from app.models.enums import TipoFotoEnum
 from app.repositories.usuario import UsuarioRepository
 
@@ -463,6 +464,7 @@ def generar_historial_mantenimiento_pdf(
     equipo_repo = EquipoRepository(session)
     mantto_repo = MantenimientoRepository(session)
     usuario_repo = UsuarioRepository(session)
+    repuesto_general_repo = RepuestoGeneralRepository(session)
 
     equipo = equipo_repo.get_by_id(equipo_id)
     if not equipo:
@@ -568,7 +570,7 @@ def generar_historial_mantenimiento_pdf(
         if repuestos:
             filas_rep = [["Repuestos Usados:", "Cant.", "Obs."]]
             for r in repuestos:
-                repuesto = equipo_repo.get_by_id(r.repuesto_id)
+                repuesto = repuesto_general_repo.get_by_id(r.repuesto_general_id)
                 nombre_rep = repuesto.nombre if repuesto else "N/A"
                 filas_rep.append([
                     nombre_rep,

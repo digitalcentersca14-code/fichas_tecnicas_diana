@@ -6,3 +6,6 @@ from app.services.equipo import EquipoService
 from app.services.foto import FotoService
 from app.services.mantenimiento import MantenimientoService
 from app.services.historial import HistorialService
+from app.services.repuesto_general import RepuestoGeneralService
+from app.services.repuesto_por_equipo import RepuestoPorEquipoService
+from app.services.equipo_compatibilidad import EquipoCompatibilidadService

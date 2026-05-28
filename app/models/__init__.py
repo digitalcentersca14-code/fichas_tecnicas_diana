@@ -15,6 +15,9 @@ from app.models.mantenimiento import Mantenimiento
 from app.models.mantenimiento_repuesto import MantenimientoRepuesto
 from app.models.historial_cambio import HistorialCambio
 from app.models.equipo_repuesto import EquipoRepuesto
+from app.models.repuesto_general import RepuestoGeneral
+from app.models.repuesto_por_equipo import RepuestoPorEquipo
+from app.models.equipo_compatibilidad import EquipoCompatibilidad
 
 __all__ = [
     # Enums
@@ -34,4 +37,7 @@ __all__ = [
     "MantenimientoRepuesto",
     "HistorialCambio",
     "EquipoRepuesto",
+    "RepuestoGeneral",
+    "RepuestoPorEquipo",
+    "EquipoCompatibilidad",
 ]

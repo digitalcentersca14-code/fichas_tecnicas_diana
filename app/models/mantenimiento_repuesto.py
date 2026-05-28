@@ -15,8 +15,8 @@ class MantenimientoRepuesto(SQLModel, table=True):
         foreign_key="mantenimientos.id",
         index=True,
     )
-    repuesto_id: uuid.UUID = Field(
-        foreign_key="equipos.id",
+    repuesto_general_id: uuid.UUID = Field(
+        foreign_key="repuestos_generales.id",
         index=True,
     )
 
@@ -31,6 +31,6 @@ class MantenimientoRepuesto(SQLModel, table=True):
     mantenimiento: Optional["Mantenimiento"] = Relationship(
         back_populates="repuestos_usados",
     )
-    repuesto: Optional["Equipo"] = Relationship(
+    repuesto: Optional["RepuestoGeneral"] = Relationship(
         back_populates="registros_como_repuesto",
     )

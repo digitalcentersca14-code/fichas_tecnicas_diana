@@ -13,7 +13,7 @@ from app.models.enums import (
 # ── REPUESTO USADO ─────────────────────────────────
 
 class RepuestoUsadoCreate(BaseModel):
-    repuesto_id: uuid.UUID
+    repuesto_general_id: uuid.UUID
     cantidad_usada: float = Field(default=1, gt=0)
     observacion: Optional[str] = Field(
         default=None,
@@ -25,7 +25,7 @@ class RepuestoUsadoRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: uuid.UUID
-    repuesto_id: uuid.UUID
+    repuesto_general_id: uuid.UUID
     nombre_repuesto: Optional[str] = None
     codigo_repuesto: Optional[str] = None
     cantidad_usada: float

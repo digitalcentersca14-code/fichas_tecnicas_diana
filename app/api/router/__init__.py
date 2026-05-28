@@ -10,6 +10,12 @@ from app.api.router.fotos import router as fotos_router
 from app.api.router.mantenimientos import router as mantenimientos_router
 from app.api.router.historial import router as historial_router
 from app.api.router.reportes import router as reportes_router
+from app.api.router.repuestos_generales import (
+    router as repuestos_generales_router,
+)
+from app.api.router.repuestos_por_equipo import (
+    router as repuestos_por_equipo_router,
+)
 
 api_router = APIRouter()
 
@@ -19,6 +25,8 @@ api_router.include_router(areas_router, prefix="/areas", tags=["Áreas"])
 api_router.include_router(clasificaciones_router, prefix="/clasificaciones", tags=["Clasificaciones"])
 api_router.include_router(equipos_router, prefix="/equipos", tags=["Equipos"])
 api_router.include_router(repuestos_router, prefix="/repuestos", tags=["Repuestos"])
+api_router.include_router(repuestos_generales_router, prefix="/repuestos-generales", tags=["Repuestos Generales"])
+api_router.include_router(repuestos_por_equipo_router, prefix="/repuestos-por-equipo", tags=["Repuestos por Equipo"])
 api_router.include_router(fotos_router, prefix="/fotos", tags=["Fotografías"])
 api_router.include_router(mantenimientos_router, prefix="/mantenimientos", tags=["Mantenimientos"])
 api_router.include_router(historial_router, prefix="/historial", tags=["Historial de Cambios"])

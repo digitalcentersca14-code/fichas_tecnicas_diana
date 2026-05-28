@@ -31,6 +31,10 @@ from app.schemas.equipo_repuesto import (
     EquipoRepuestoCreate,
     EquipoRepuestoRead,
 )
+from app.repositories.equipo_compatibilidad import (
+    EquipoCompatibilidadRepository,
+)
+from app.schemas.equipo_compatibilidad import EquipoCompatibleRead
 
 class EquipoService:
 
@@ -41,7 +45,8 @@ class EquipoService:
         self.clasif_repo = ClasificacionRepository(session)
         self.foto_repo = FotoRepository(session)
         self.historial_repo = HistorialRepository(session)
-        self.repuesto_repo = EquipoRepuestoRepository(session)  # NUEVO
+        self.repuesto_repo = EquipoRepuestoRepository(session)
+        self.compatibilidad_repo = EquipoCompatibilidadRepository(session)
 
 
     # ── CREAR ───────────────────────────────────────
@@ -414,6 +419,26 @@ class EquipoService:
             for r in repuestos_db
         ]
 
+        # ── EQUIPOS COMPATIBLES ─────────────────────
+        compat_db = self.compatibilidad_repo.get_by_componente(equipo.id)
+        equipos_compatibles = []
+        for c in compat_db:
+            destino = self.repo.get_by_id(c.equipo_destino_id)
+            equipos_compatibles.append(
+                EquipoCompatibleRead(
+                    id=c.id,
+                    componente_id=c.componente_id,
+                    equipo_destino_id=c.equipo_destino_id,
+                    codigo_equipo_destino=(
+                        destino.codigo_equipo if destino else None
+                    ),
+                    nombre_equipo_destino=(
+                        destino.nombre if destino else None
+                    ),
+                    descripcion=c.descripcion,
+                ),
+            )
+
         return EquipoRead(
             id=equipo.id,
             codigo_equipo=equipo.codigo_equipo,
@@ -445,7 +470,8 @@ class EquipoService:
             updated_by=equipo.updated_by,
             sub_equipos=sub_equipos,
             fotos=fotos,
-            repuestos_necesarios=repuestos,  # NUEVO
+            repuestos_necesarios=repuestos,
+            equipos_compatibles=equipos_compatibles,
         )
 
     def _build_equipo_list(self, equipo: Equipo) -> EquipoList:

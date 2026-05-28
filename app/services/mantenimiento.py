@@ -9,6 +9,7 @@ from app.models.mantenimiento_repuesto import MantenimientoRepuesto
 from app.repositories.mantenimiento import MantenimientoRepository
 from app.repositories.equipo import EquipoRepository
 from app.repositories.usuario import UsuarioRepository
+from app.repositories.repuesto_general import RepuestoGeneralRepository
 from app.schemas.mantenimiento import (
     MantenimientoCreate,
     MantenimientoUpdate,
@@ -29,6 +30,7 @@ class MantenimientoService:
         self.repo = MantenimientoRepository(session)
         self.equipo_repo = EquipoRepository(session)
         self.usuario_repo = UsuarioRepository(session)
+        self.repuesto_general_repo = RepuestoGeneralRepository(session)
 
     def create(
         self,
@@ -47,11 +49,16 @@ class MantenimientoService:
         # Verificar que los repuestos existan
         if body.repuestos_usados:
             for rep in body.repuestos_usados:
-                repuesto = self.equipo_repo.get_by_id(rep.repuesto_id)
+                repuesto = self.repuesto_general_repo.get_by_id(
+                    rep.repuesto_general_id,
+                )
                 if not repuesto:
                     raise HTTPException(
                         status_code=status.HTTP_400_BAD_REQUEST,
-                        detail=f"El repuesto con id {rep.repuesto_id} no existe",
+                        detail=(
+                            f"El repuesto general con id "
+                            f"{rep.repuesto_general_id} no existe"
+                        ),
                     )
 
         # Crear mantenimiento
@@ -75,7 +82,7 @@ class MantenimientoService:
             for rep in body.repuestos_usados:
                 repuesto_usado = MantenimientoRepuesto(
                     mantenimiento_id=mantto_creado.id,
-                    repuesto_id=rep.repuesto_id,
+                    repuesto_general_id=rep.repuesto_general_id,
                     cantidad_usada=rep.cantidad_usada,
                     observacion=rep.observacion,
                 )
@@ -222,22 +229,16 @@ class MantenimientoService:
         # Construir lista de repuestos
         repuestos_read = []
         for rep in repuestos:
-            repuesto_equipo = self.equipo_repo.get_by_id(
-                rep.repuesto_id,
+            rg = self.repuesto_general_repo.get_by_id(
+                rep.repuesto_general_id,
             )
             repuestos_read.append(
                 RepuestoUsadoRead(
                     id=rep.id,
-                    repuesto_id=rep.repuesto_id,
-                    nombre_repuesto=(
-                        repuesto_equipo.nombre
-                        if repuesto_equipo
-                        else None
-                    ),
+                    repuesto_general_id=rep.repuesto_general_id,
+                    nombre_repuesto=rg.nombre if rg else None,
                     codigo_repuesto=(
-                        repuesto_equipo.codigo_equipo
-                        if repuesto_equipo
-                        else None
+                        rg.codigo_repuesto if rg else None
                     ),
                     cantidad_usada=rep.cantidad_usada,
                     observacion=rep.observacion,

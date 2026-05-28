@@ -5,3 +5,6 @@ from app.repositories.equipo import EquipoRepository
 from app.repositories.foto import FotoRepository
 from app.repositories.mantenimiento import MantenimientoRepository
 from app.repositories.historial import HistorialRepository
+from app.repositories.repuesto_general import RepuestoGeneralRepository
+from app.repositories.repuesto_por_equipo import RepuestoPorEquipoRepository
+from app.repositories.equipo_compatibilidad import EquipoCompatibilidadRepository

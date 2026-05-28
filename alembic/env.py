@@ -15,6 +15,9 @@ from app.models import (
     Mantenimiento,
     MantenimientoRepuesto,
     HistorialCambio,
+    RepuestoGeneral,
+    RepuestoPorEquipo,
+    EquipoCompatibilidad,
 )
 from app.models.equipo_repuesto import EquipoRepuesto
 
