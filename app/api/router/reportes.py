@@ -244,9 +244,9 @@ def ficha_web(
             <div class="card">
                 <h2>Descargar</h2>
                 <div class="acciones">
-                    <a href="/api/v1/reportes/equipo/{equipo.id}/pdf"
+                    <a href="/api/v1/reportes/equipo/{equipo.id}/pdf-publico"
                        class="btn btn-pdf">
-                        Ficha PDF
+                        📄 Ficha PDF
                     </a>
                     <a href="/api/v1/reportes/equipos/excel"
                        class="btn btn-excel">
@@ -411,6 +411,42 @@ def _html_error(mensaje: str) -> str:
     </body>
     </html>
     """
+
+
+# ── PDF: Público para QR (sin auth) ─────────────────
+
+@router.get(
+    "/equipo/{equipo_id}/pdf-publico",
+    include_in_schema=False,
+)
+def ficha_equipo_pdf_publico(
+    equipo_id: uuid.UUID,
+    session: SessionDep,
+):
+    """
+    Endpoint público para descargar PDF de la ficha técnica.
+    NO requiere autenticación. Es a lo que apunta el QR.
+    """
+    service = EquipoService(session)
+    try:
+        _ = service.get_by_id(equipo_id)
+    except Exception:
+        raise HTTPException(404, "Equipo no encontrado")
+
+    try:
+        buffer = generar_ficha_equipo_pdf(session, equipo_id)
+    except ValueError as e:
+        raise HTTPException(404, str(e))
+
+    return StreamingResponse(
+        buffer,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": (
+                f'inline; filename="ficha_tecnica_{equipo_id}.pdf"'
+            ),
+        },
+    )
 
 
 # ── QR: Individual ──────────────────────────────────

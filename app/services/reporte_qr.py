@@ -40,8 +40,8 @@ def generar_qr_equipo(
         clasif = clasif_repo.get_by_id(equipo.clasificacion_id)
         nombre_clasif = clasif.nombre if clasif else ""
 
-    # URL que codifica el QR
-    qr_url = f"{settings.BASE_URL}/equipo/{equipo.id}"
+    # URL que codifica el QR — apunta directo al PDF público
+    qr_url = f"{settings.BASE_URL}/api/v1/reportes/equipo/{equipo.id}/pdf-publico"
 
     # ── Generar QR ──────────────────────────────────
     qr = qrcode.QRCode(
